@@ -99,7 +99,7 @@ the command-line app, so every rule (overtime, leave balance, locked months, acc
 
 ## Live demo (deployment)
 
-**Live app:** _link added after deployment_
+**Live app:** https://payroll-attendance-system-sxu4v3shdzwn7qhnhrbtbu.streamlit.app
 
 The deployed version uses the same code: the Streamlit app on **Streamlit Community Cloud** and the database on
 **Railway MySQL**. Demo logins are the same as above. Free plans sleep when idle, so the first visit may take
