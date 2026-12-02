@@ -66,7 +66,7 @@ TIME_ZONE = "+05:30"            # company runs on Indian time, even if the serve
 
 @st.cache_resource
 def _connection():
-    return mysql.connector.connect(**_db_settings(), autocommit=True, connection_timeout=20)
+    return mysql.connector.connect(**_db_settings(), autocommit=True, connection_timeout=20, use_pure=True)
 
 
 def conn():
@@ -163,7 +163,7 @@ def show(d, height=None):
         if not pd.api.types.is_numeric_dtype(d[c]) and d[c].isna().any():
             d[c] = d[c].astype(object).where(d[c].notna(), "")
     extra = {"height": height} if height else {}
-    st.dataframe(d, hide_index=True, use_container_width=True, **extra)
+    st.dataframe(d, hide_index=True, width="stretch", **extra)
 
 
 # ======================================================================
@@ -177,7 +177,7 @@ def login_page():
         with st.form("login"):
             username = st.text_input("Username")
             password = st.text_input("Password", type="password")
-            ok = st.form_submit_button("Log in", type="primary", use_container_width=True)
+            ok = st.form_submit_button("Log in", type="primary", width="stretch")
         if ok:
             u = query_one(
                 "SELECT u.emp_id, u.username, u.password_hash, u.salt, u.role, "
@@ -239,10 +239,10 @@ def page_my_today(u):
     c2.metric("Checked in", pd.Timestamp(today["check_in"]).strftime("%H:%M") if today and today["check_in"] else "-")
     c3.metric("Checked out", pd.Timestamp(today["check_out"]).strftime("%H:%M") if today and today["check_out"] else "-")
     b1, b2, _ = st.columns([1, 1, 3])
-    if b1.button("✅ Check in", type="primary", use_container_width=True):
+    if b1.button("✅ Check in", type="primary", width="stretch"):
         if attempt(lambda: call("sp_check_in", (u["emp_id"],))):
             flash_and_rerun("Checked in. Have a good day!")
-    if b2.button("🏁 Check out", use_container_width=True):
+    if b2.button("🏁 Check out", width="stretch"):
         if attempt(lambda: call("sp_check_out", (u["emp_id"],))):
             flash_and_rerun("Checked out. See you tomorrow!")
     st.markdown("#### This month so far")
@@ -421,10 +421,10 @@ def page_hr_leave(u):
             a, b, c = st.columns([4, 1, 1])
             a.markdown(f"**{r['employee_name']}** · {r['leave_code']} · {r['from_date']} → {r['to_date']} "
                        f"({r['working_days']} working days)  \n_{r['reason']}_")
-            if b.button("Approve", key=f"ap{r['leave_id']}", type="primary", use_container_width=True):
+            if b.button("Approve", key=f"ap{r['leave_id']}", type="primary", width="stretch"):
                 if attempt(lambda: call("sp_review_leave", (int(r["leave_id"]), u["emp_id"], "APPROVED"))):
                     flash_and_rerun(f"Approved leave for {r['employee_name']}")
-            if c.button("Reject", key=f"rj{r['leave_id']}", use_container_width=True):
+            if c.button("Reject", key=f"rj{r['leave_id']}", width="stretch"):
                 if attempt(lambda: call("sp_review_leave", (int(r["leave_id"]), u["emp_id"], "REJECTED"))):
                     flash_and_rerun(f"Rejected leave for {r['employee_name']}")
     st.markdown("#### All requests")
@@ -436,11 +436,11 @@ def page_hr_payroll(u):
     st.subheader("Payroll")
     first_this_month = date.today().replace(day=1)
     runnable = [m for m in months() if m < first_this_month]
-    m = month_picker("Payroll month", runnable, "pay_month")
+    m = month_picker("Payroll month", runnable, "pay_month", index=1)
     c2, c3, _ = st.columns([1, 1, 3])
-    if c2.button("⚙️ Generate payroll", type="primary", use_container_width=True):
+    if c2.button("⚙️ Generate payroll", type="primary", width="stretch"):
         attempt(lambda: call("sp_generate_payroll", (m.year, m.month)), f"Payroll generated for {m:%B %Y}")
-    lock = c3.button("🔒 Mark as PAID", use_container_width=True)
+    lock = c3.button("🔒 Mark as PAID", width="stretch")
     if lock:
         st.session_state.confirm_lock = m
     if st.session_state.get("confirm_lock") == m:
@@ -527,7 +527,7 @@ def main():
             pages = EMP_PAGES
         choice = st.radio("Go to", list(pages), label_visibility="collapsed")
         st.divider()
-        if st.button("Log out", use_container_width=True):
+        if st.button("Log out", width="stretch"):
             st.session_state.clear()
             st.rerun()
     if st.session_state.get("flash"):
