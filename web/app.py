@@ -45,25 +45,40 @@ st.markdown("""
 # ======================================================================
 # Database helpers
 # ======================================================================
+def _db_settings():
+    """Database location: Streamlit secrets ([mysql] section) when deployed,
+    environment variables or local defaults otherwise."""
+    try:
+        cfg = dict(st.secrets["mysql"])
+    except Exception:            # no secrets file -> running locally
+        cfg = {}
+    return {
+        "host": cfg.get("host", os.getenv("PAYROLL_DB_HOST", "127.0.0.1")),
+        "port": int(cfg.get("port", os.getenv("PAYROLL_DB_PORT", "3306"))),
+        "user": cfg.get("user", os.getenv("PAYROLL_DB_USER", "payroll_app")),
+        "password": cfg.get("password", os.getenv("PAYROLL_DB_PASSWORD", "App@2026")),
+        "database": cfg.get("database", os.getenv("PAYROLL_DB_NAME", "payroll_db")),
+    }
+
+
+TIME_ZONE = "+05:30"            # company runs on Indian time, even if the server is in UTC
+
+
 @st.cache_resource
 def _connection():
-    return mysql.connector.connect(
-        host=os.getenv("PAYROLL_DB_HOST", "127.0.0.1"),
-        port=int(os.getenv("PAYROLL_DB_PORT", "3306")),
-        user=os.getenv("PAYROLL_DB_USER", "payroll_app"),
-        password=os.getenv("PAYROLL_DB_PASSWORD", "App@2026"),
-        database=os.getenv("PAYROLL_DB_NAME", "payroll_db"),
-        autocommit=True,
-    )
+    return mysql.connector.connect(**_db_settings(), autocommit=True, connection_timeout=20)
 
 
 def conn():
     c = _connection()
     try:
-        c.ping(reconnect=True, attempts=2, delay=1)
+        c.ping(reconnect=True, attempts=3, delay=2)
     except DBError:
         _connection.clear()
         c = _connection()
+    cur = c.cursor()
+    cur.execute("SET time_zone = %s", (TIME_ZONE,))   # CURDATE()/NOW() in IST for check-in and reports
+    cur.close()
     return c
 
 
@@ -174,6 +189,7 @@ def login_page():
                 st.rerun()
             st.error("Invalid username or password")
         st.info("Demo logins: **HR** neha / hr@1234 · **Employee** rahul / emp@1234")
+        st.caption("Sample data: Aug–Nov 2026. Payroll for Aug and Sep is locked; use **October 2026** for reports.")
 
 
 # ======================================================================

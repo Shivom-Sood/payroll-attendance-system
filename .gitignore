@@ -2,3 +2,4 @@ __pycache__/
 *.pyc
 salary_slips/
 .DS_Store
+.streamlit/secrets.toml

@@ -42,6 +42,7 @@ payroll-attendance-system/
 ├── tests/
 │   ├── run_tests.py             57 valid / invalid / boundary test cases
 │   └── test_results.md          documented results
+├── deploy/setup_cloud.py        loads the database into a cloud MySQL server
 ├── tools/                       seed generator, screenshot capture, report builder
 └── docs/
     ├── Capstone_Report_Shivom_Sood.pdf
@@ -95,6 +96,23 @@ the command-line app, so every rule (overtime, leave balance, locked months, acc
 |---|---|
 | ![HR dashboard](docs/screenshots/web/02_hr_dashboard.png) | ![Salary slip](docs/screenshots/web/05_hr_salary_slip.png) |
 | ![Payroll](docs/screenshots/web/03_hr_payroll.png) | ![Employee leave](docs/screenshots/web/08_employee_leave.png) |
+
+## Live demo (deployment)
+
+**Live app:** _link added after deployment_
+
+The deployed version uses the same code: the Streamlit app on **Streamlit Community Cloud** and the database on
+**Railway MySQL**. Demo logins are the same as above. Free plans sleep when idle, so the first visit may take
+about a minute to wake up.
+
+To deploy or reset the cloud database:
+```bash
+python3 deploy/setup_cloud.py      # asks for Railway host/port/password and a new app password
+```
+It rebuilds `payroll_db` on the cloud server (same SQL files 01–06), creates only the app account
+`'payroll_app'@'%'` with your password (no public demo MySQL users), checks the connection, and prints the
+`[mysql]` block to paste into Streamlit Cloud → Settings → Secrets. The app reads it via `st.secrets`;
+`.streamlit/secrets.toml` is git-ignored so no password is ever committed.
 
 ## Organisational policy (stored in `payroll_policy`, editable)
 
